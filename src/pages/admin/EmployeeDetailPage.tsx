@@ -671,8 +671,11 @@ export const EmployeeDetailPage: React.FC = () => {
                 {/* HistoryCalendarMobile Widget */}
                 <HistoryCalendarMobile
                   onDateSelect={setSelectedDate}
-                  onMonthChange={(y, m) => setCalendarMonth({ year: y, month: m })}
-                  selectedDate={selectedDate || ''}
+                  onMonthChange={(y, m) => {
+                    setCalendarMonth({ year: y, month: m });
+                    setSelectedDate(null);
+                  }}
+                  selectedDate={selectedDate}
                   currentDate={new Date(calendarMonth.year, calendarMonth.month)}
                   records={attendanceRecordsForCalendar}
                 />

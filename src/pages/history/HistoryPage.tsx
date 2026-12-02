@@ -53,7 +53,7 @@ export const HistoryPage: React.FC = () => {
   
   // Calendar state and active selected date
   const [currentCalendarDate, setCurrentCalendarDate] = useState<Date>(new Date());
-  const [selectedDate, setSelectedDate] = useState<string>(getTodayString());
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedDayRecord, setSelectedDayRecord] = useState<AttendanceHistoryRecord | null>(null);
   const [loadingDayRecord, setLoadingDayRecord] = useState<boolean>(false);
 
@@ -191,7 +191,7 @@ export const HistoryPage: React.FC = () => {
     const newEnd = getLocalDateString(lastDay);
     setStartDate(newStart);
     setEndDate(newEnd);
-    setSelectedDate(newStart);
+    setSelectedDate(null);
     fetchHistoryData(newStart, newEnd, statusFilter, checkoutFilter, 1);
     fetchMonthlyOfficialRecap(year, month);
   };
@@ -499,7 +499,7 @@ export const HistoryPage: React.FC = () => {
         <HistoryCalendarMobile
           onDateSelect={handleDateSelect}
           onMonthChange={handleMonthChange}
-          selectedDate={selectedDate || ''}
+          selectedDate={selectedDate}
           currentDate={currentCalendarDate}
           records={monthlyOfficialRecords}
           summary={monthlyOfficialSummary}
@@ -507,50 +507,62 @@ export const HistoryPage: React.FC = () => {
         />
 
         {/* 2 & 3. Card Foto Selfie Check-in & Check-out tepat di bawah kalender */}
-        <div className="space-y-3 font-sans">
-          <AttendanceSelfieCard
-            type="check_in"
-            photoPath={
-              selectedDayRecord?.attendance_date === selectedDate
-                ? selectedDayRecord.check_in_photo_path
-                : null
-            }
-            time={
-              selectedDayRecord?.attendance_date === selectedDate
-                ? selectedDayRecord.check_in_at
-                : null
-            }
-            date={selectedDate}
-            locationName={
-              selectedDayRecord?.attendance_date === selectedDate
-                ? selectedDayRecord.check_in_location?.name
-                : null
-            }
-            statusLabel={selfieIndicators.checkInLabel}
-            statusClassName={selfieIndicators.checkInClass}
-          />
-          <AttendanceSelfieCard
-            type="check_out"
-            photoPath={
-              selectedDayRecord?.attendance_date === selectedDate
-                ? selectedDayRecord.check_out_photo_path
-                : null
-            }
-            time={
-              selectedDayRecord?.attendance_date === selectedDate
-                ? selectedDayRecord.check_out_at
-                : null
-            }
-            date={selectedDate}
-            locationName={
-              selectedDayRecord?.attendance_date === selectedDate
-                ? selectedDayRecord.check_out_location?.name
-                : null
-            }
-            statusLabel={selfieIndicators.checkOutLabel}
-            statusClassName={selfieIndicators.checkOutClass}
-          />
-        </div>
+        {selectedDate ? (
+          <div className="space-y-3 font-sans">
+            <AttendanceSelfieCard
+              type="check_in"
+              photoPath={
+                selectedDayRecord?.attendance_date === selectedDate
+                  ? selectedDayRecord.check_in_photo_path
+                  : null
+              }
+              time={
+                selectedDayRecord?.attendance_date === selectedDate
+                  ? selectedDayRecord.check_in_at
+                  : null
+              }
+              date={selectedDate}
+              locationName={
+                selectedDayRecord?.attendance_date === selectedDate
+                  ? selectedDayRecord.check_in_location?.name
+                  : null
+              }
+              statusLabel={selfieIndicators.checkInLabel}
+              statusClassName={selfieIndicators.checkInClass}
+            />
+            <AttendanceSelfieCard
+              type="check_out"
+              photoPath={
+                selectedDayRecord?.attendance_date === selectedDate
+                  ? selectedDayRecord.check_out_photo_path
+                  : null
+              }
+              time={
+                selectedDayRecord?.attendance_date === selectedDate
+                  ? selectedDayRecord.check_out_at
+                  : null
+              }
+              date={selectedDate}
+              locationName={
+                selectedDayRecord?.attendance_date === selectedDate
+                  ? selectedDayRecord.check_out_location?.name
+                  : null
+              }
+              statusLabel={selfieIndicators.checkOutLabel}
+              statusClassName={selfieIndicators.checkOutClass}
+            />
+          </div>
+        ) : (
+          <div className="bg-[#FFFFFF] dark:bg-[#262626] border border-[#E5E7EB] dark:border-[#404040] rounded-2xl p-5 border-dashed text-center space-y-2 shadow-2xs font-sans">
+            <div className="w-10 h-10 rounded-2xl bg-[#F9FAFB] dark:bg-[#1F1F1F] text-[#6B7280] dark:text-slate-400 flex items-center justify-center mx-auto border border-[#E5E7EB] dark:border-[#404040]">
+              <CalendarCheck className="w-5 h-5 text-[#9CA3AF]" />
+            </div>
+            <p className="text-xs font-bold text-[#374151] dark:text-[#F3F4F6]">Belum ada tanggal dipilih</p>
+            <p className="text-[11px] text-[#6B7280] dark:text-[#A3A3A3] max-w-xs mx-auto leading-relaxed">
+              Pilih salah satu tanggal pada kalender di atas untuk melihat rincian foto selfie dan kartu presensi.
+            </p>
+          </div>
+        )}
 
         {/* 4. Tombol Akses Ringkas Rekap Kehadiran Bulanan */}
         <button
